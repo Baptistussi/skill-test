@@ -1,0 +1,43 @@
+version: "3.9"
+
+services:
+  challenge_backend:
+    build: ./backend
+    container_name: webisoft_challenge_backend
+    ports:
+      - "5007:5007"        # Backend exposed by Dockerfile
+    environment:
+      NODE_ENV: production
+      PORT: 5007
+      DATABASE_URL: postgres://postgres:postgres@db:5432/school_mgmt
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  challenge_frontend:
+    build: ./frontend
+    container_name: webisoft_challenge_frontend
+    ports:
+      - "5173:5173"        # Vite dev server
+    environment:
+      VITE_API_URL: http://localhost:5007
+    depends_on:
+      - challenge_backend
+    restart: unless-stopped
+
+  db:
+    image: postgres:16
+    container_name: challenge_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: school_mgmt
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./seed_db:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+
+volumes:
+  db_data:

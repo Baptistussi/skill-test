@@ -38,6 +38,17 @@ services:
     ports:
       - "5432:5432"
     restart: unless-stopped
+  
+  student-report-service:
+    build: ./go_service
+    container_name: student-report-service
+    ports:
+      - "8080:8080"
+    depends_on:
+      - challenge_backend
+    environment:
+      # Point this service to your backend
+      BACKEND_URL: "http://backend:5007"
 
 volumes:
   db_data:
